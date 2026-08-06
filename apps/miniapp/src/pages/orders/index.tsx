@@ -2,6 +2,7 @@ import { Button, Text, View } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useCallback, useState } from 'react'
 
+import { findAfterSaleByOrder } from '../../lib/after-sales'
 import { formatFen } from '../../lib/money'
 import {
   formatOrderTime,
@@ -28,6 +29,14 @@ export default function OrdersPage() {
 
   const openOrder = (order: CustomerOrder) => {
     void Taro.navigateTo({ url: `/pages/order-detail/index?id=${order.id}` })
+  }
+
+  const openAfterSale = (order: CustomerOrder) => {
+    const application = findAfterSaleByOrder(order.id)
+    const url = application
+      ? `/pages/after-sales/index?id=${encodeURIComponent(application.id)}`
+      : `/pages/after-sale-apply/index?orderId=${encodeURIComponent(order.id)}`
+    void Taro.navigateTo({ url })
   }
 
   const payOrder = async (order: CustomerOrder) => {
@@ -93,7 +102,8 @@ export default function OrdersPage() {
         repurchase(order)
         return
       case 'after_sale':
-        openOrder(order)
+        openAfterSale(order)
+        return
     }
   }
 

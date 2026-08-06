@@ -2,6 +2,7 @@ import { Button, Text, View } from '@tarojs/components'
 import Taro, { useDidShow, useRouter } from '@tarojs/taro'
 import { useCallback, useState } from 'react'
 
+import { findAfterSaleByOrder } from '../../lib/after-sales'
 import { formatFen } from '../../lib/money'
 import {
   findOrder,
@@ -84,24 +85,12 @@ export default function OrderDetailPage() {
     await Taro.showToast({ title: '订单已取消', icon: 'success' })
   }
 
-  const applyAfterSale = async () => {
-    try {
-      const reason = await Taro.showActionSheet({
-        itemList: ['商品质量问题', '物流包装损坏', '其他原因']
-      })
-      const reasonLabel = ['商品质量问题', '物流包装损坏', '其他原因'][reason.tapIndex]
-      const result = await Taro.showModal({
-        title: '提交售后申请',
-        content: `申请原因：${reasonLabel ?? '其他原因'}。提交后商家将尽快处理。`,
-        confirmText: '提交申请'
-      })
-      if (!result.confirm) return
-
-      setOrder(updateOrderStatus(order.id, 'after_sale'))
-      await Taro.showToast({ title: '申请已提交', icon: 'success' })
-    } catch {
-      // 用户关闭原因选择时保持当前订单状态。
-    }
+  const openAfterSale = () => {
+    const application = findAfterSaleByOrder(order.id)
+    const url = application
+      ? `/pages/after-sales/index?id=${encodeURIComponent(application.id)}`
+      : `/pages/after-sale-apply/index?orderId=${encodeURIComponent(order.id)}`
+    void Taro.navigateTo({ url })
   }
 
   const repurchase = () => {
@@ -126,7 +115,8 @@ export default function OrderDetailPage() {
         repurchase()
         return
       case 'after_sale':
-        await Taro.showToast({ title: '售后申请处理中', icon: 'none' })
+        openAfterSale()
+        return
     }
   }
 
@@ -149,9 +139,11 @@ export default function OrderDetailPage() {
   const secondaryAction =
     order.status === 'pending_payment'
       ? { label: '取消订单', run: cancelOrder }
-      : order.status === 'shipped' || order.status === 'completed'
-        ? { label: '申请售后', run: applyAfterSale }
-        : undefined
+      : order.status === 'pending_shipment'
+        ? { label: '申请退款', run: openAfterSale }
+        : order.status === 'shipped' || order.status === 'completed'
+          ? { label: '申请售后', run: openAfterSale }
+          : undefined
 
   const copyText = (text: string, successTitle: string) => {
     void Taro.setClipboardData({

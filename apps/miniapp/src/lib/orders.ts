@@ -283,7 +283,7 @@ export const updateOrderStatus = (id: string, status: OrderStatus): CustomerOrde
     if (order.id !== id) return order
 
     const logistics =
-      status === 'completed' && order.status !== 'completed'
+      status === 'completed' && order.status === 'shipped'
         ? [
             {
               time: formatOrderTime(new Date().toISOString()),

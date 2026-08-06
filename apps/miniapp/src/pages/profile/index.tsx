@@ -31,6 +31,14 @@ export default function ProfilePage() {
     void Taro.switchTab({ url: '/pages/orders/index' })
   }
 
+  const openOrderEntry = (label: (typeof orderEntries)[number]['label']) => {
+    if (label === '退款售后') {
+      void Taro.navigateTo({ url: '/pages/after-sales/index' })
+      return
+    }
+    openOrders()
+  }
+
   const openService = (label: (typeof services)[number]['label']) => {
     if (label === '收货地址') {
       void Taro.navigateTo({ url: '/pages/addresses/index' })
@@ -104,7 +112,11 @@ export default function ProfilePage() {
           </View>
           <View className="profile-orders__grid">
             {orderEntries.map((entry) => (
-              <View hoverClass="profile-item--pressed" key={entry.label} onClick={openOrders}>
+              <View
+                hoverClass="profile-item--pressed"
+                key={entry.label}
+                onClick={() => openOrderEntry(entry.label)}
+              >
                 <View className="profile-orders__icon">
                   <Text>{entry.badge}</Text>
                   {'count' in entry ? (

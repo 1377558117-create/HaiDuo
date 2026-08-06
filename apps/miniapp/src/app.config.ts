@@ -10,6 +10,8 @@ export default defineAppConfig({
     'pages/checkout/index',
     'pages/addresses/index',
     'pages/address-edit/index',
+    'pages/after-sales/index',
+    'pages/after-sale-apply/index',
     'pages/order-detail/index'
   ],
   window: {
