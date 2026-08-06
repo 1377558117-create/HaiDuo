@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { getProductSpecifications, homeCatalog, productNeedsColdChain } from '../../data/catalog'
 import { clearCheckoutDraft, readCheckoutDraft, removeCartItems } from '../../lib/cart'
 import { formatFen } from '../../lib/money'
+import { createPendingOrder } from '../../lib/orders'
 import './index.scss'
 
 interface CheckoutLine {
@@ -81,6 +82,16 @@ export default function CheckoutPage() {
   const totalQuantity = lines.reduce((sum, line) => sum + line.quantity, 0)
 
   const submitOrder = async () => {
+    const order = createPendingOrder(
+      lines.map((line) => ({
+        product: line.product,
+        specification: line.specification,
+        quantity: line.quantity,
+        needsColdChain: productNeedsColdChain(line.product.category)
+      })),
+      shippingFen
+    )
+
     if (fromCart) {
       removeCartItems(lines.flatMap((line) => (line.cartItemId ? [line.cartItemId] : [])))
       clearCheckoutDraft()
@@ -88,7 +99,7 @@ export default function CheckoutPage() {
 
     const result = await Taro.showModal({
       title: '订单提交成功',
-      content: `共 ${totalQuantity} 件商品，订单已进入待付款状态，可前往订单中心查看处理进度。`,
+      content: `订单 ${order.id} 共 ${totalQuantity} 件商品，已进入待付款状态。`,
       confirmText: '查看订单',
       cancelText: '返回首页'
     })

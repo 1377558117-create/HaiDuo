@@ -78,20 +78,41 @@
   font-size: 12px;
 }
 .order-card__state {
-  color: #d77b21;
   font-size: 12px;
 }
-.order-card__state--in-transit {
+
+.order-card__state--pending-payment {
+  color: #f04432;
+}
+
+.order-card__state--pending-shipment {
+  color: #d77b21;
+}
+
+.order-card__state--shipped {
   color: #1677ff;
 }
+
 .order-card__state--completed {
   color: #22a474;
+}
+
+.order-card__state--canceled {
+  color: #8a93a2;
+}
+
+.order-card__state--after-sale {
+  color: #8059c8;
 }
 
 .order-card__product {
   display: flex;
   gap: 11px;
   padding: 14px 0;
+}
+
+.order-card__product + .order-card__product {
+  border-top: 1px solid #f0f2f5;
 }
 .order-card__art {
   display: flex;
@@ -108,6 +129,14 @@
 }
 .order-card__art--fruit {
   background: linear-gradient(145deg, #f3ad3e, #ed5f49);
+}
+
+.order-card__art--grain {
+  background: linear-gradient(145deg, #d9bd67, #78652f);
+}
+
+.order-card__art--gift {
+  background: linear-gradient(145deg, #203856, #b38742);
 }
 .order-card__art view {
   width: 52px;

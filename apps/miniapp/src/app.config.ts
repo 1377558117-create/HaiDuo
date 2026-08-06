@@ -7,7 +7,8 @@ export default defineAppConfig({
     'pages/distribution/index',
     'pages/product-detail/index',
     'pages/cart/index',
-    'pages/checkout/index'
+    'pages/checkout/index',
+    'pages/order-detail/index'
   ],
   window: {
     backgroundTextStyle: 'light',

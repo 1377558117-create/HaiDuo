@@ -1,78 +1,130 @@
 import { Button, Text, View } from '@tarojs/components'
-import Taro from '@tarojs/taro'
-import { useState } from 'react'
+import Taro, { useDidShow } from '@tarojs/taro'
+import { useCallback, useState } from 'react'
 
+import { formatFen } from '../../lib/money'
+import {
+  formatOrderTime,
+  orderStatusMeta,
+  readOrders,
+  updateOrderStatus,
+  type CustomerOrder
+} from '../../lib/orders'
 import './index.scss'
 
 const tabs = ['全部', '待付款', '待发货', '待收货', '已完成', '退款售后'] as const
 
-const orderFixtures = [
-  {
-    id: 'HD202608050018',
-    time: '今天 15:48',
-    state: '待发货',
-    product: '澳洲 M9 眼肉牛排',
-    spec: '200g/片 · 数量 2',
-    price: '¥696.00',
-    tone: 'beef',
-    stateTone: 'pending-shipment',
-    primaryAction: '提醒发货',
-    secondaryAction: '查看详情'
-  },
-  {
-    id: 'HD202608040086',
-    time: '昨天 18:26',
-    state: '待收货',
-    product: '挪威三文鱼',
-    spec: '500g/份 · 数量 1',
-    price: '¥398.00',
-    tone: 'seafood',
-    stateTone: 'in-transit',
-    primaryAction: '确认收货',
-    secondaryAction: '查看物流'
-  },
-  {
-    id: 'HD202608030063',
-    time: '08-03 10:05',
-    state: '已完成',
-    product: '当季荔枝礼盒',
-    spec: '2.5kg/箱 · 数量 1',
-    price: '¥68.00',
-    tone: 'fruit',
-    stateTone: 'completed',
-    primaryAction: '再次购买',
-    secondaryAction: '申请售后'
-  }
-] as const
-
 export default function OrdersPage() {
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number]>('全部')
+  const [allOrders, setAllOrders] = useState<CustomerOrder[]>(readOrders)
+  const refreshOrders = useCallback(() => setAllOrders(readOrders()), [])
+
+  useDidShow(refreshOrders)
+
   const orders =
     activeTab === '全部'
-      ? orderFixtures
-      : orderFixtures.filter((order) => order.state === activeTab)
+      ? allOrders
+      : allOrders.filter((order) => orderStatusMeta[order.status].label === activeTab)
 
-  const runAction = async (action: string) => {
-    if (action === '确认收货') {
-      const result = await Taro.showModal({
-        title: '确认收货',
-        content: '确认后将完成订单并结算对应分销佣金。',
-        confirmText: '确认收货'
-      })
-      if (result.confirm) await Taro.showToast({ title: '已确认收货', icon: 'success' })
+  const openOrder = (order: CustomerOrder) => {
+    void Taro.navigateTo({ url: `/pages/order-detail/index?id=${order.id}` })
+  }
+
+  const payOrder = async (order: CustomerOrder) => {
+    const result = await Taro.showModal({
+      title: '确认支付',
+      content: `本次支付 ¥${formatFen(order.totalFen)}`,
+      confirmText: '立即支付',
+      confirmColor: '#12a150'
+    })
+    if (!result.confirm) return
+
+    updateOrderStatus(order.id, 'pending_shipment')
+    refreshOrders()
+    await Taro.showToast({ title: '支付成功', icon: 'success' })
+  }
+
+  const confirmReceipt = async (order: CustomerOrder) => {
+    const result = await Taro.showModal({
+      title: '确认收货',
+      content: '请确认商品已经安全送达，确认后订单将完成。',
+      confirmText: '确认收货'
+    })
+    if (!result.confirm) return
+
+    updateOrderStatus(order.id, 'completed')
+    refreshOrders()
+    await Taro.showToast({ title: '已确认收货', icon: 'success' })
+  }
+
+  const cancelOrder = async (order: CustomerOrder) => {
+    const result = await Taro.showModal({
+      title: '取消订单',
+      content: '订单取消后将无法继续支付，确定取消吗？',
+      confirmText: '取消订单',
+      confirmColor: '#e5483f'
+    })
+    if (!result.confirm) return
+
+    updateOrderStatus(order.id, 'canceled')
+    refreshOrders()
+    await Taro.showToast({ title: '订单已取消', icon: 'success' })
+  }
+
+  const repurchase = (order: CustomerOrder) => {
+    const firstItem = order.items[0]
+    if (!firstItem) return
+    void Taro.navigateTo({ url: `/pages/product-detail/index?id=${firstItem.productId}` })
+  }
+
+  const runPrimaryAction = async (order: CustomerOrder) => {
+    switch (order.status) {
+      case 'pending_payment':
+        await payOrder(order)
+        return
+      case 'pending_shipment':
+        await Taro.showToast({ title: '已提醒商家发货', icon: 'success' })
+        return
+      case 'shipped':
+        await confirmReceipt(order)
+        return
+      case 'completed':
+      case 'canceled':
+        repurchase(order)
+        return
+      case 'after_sale':
+        openOrder(order)
+    }
+  }
+
+  const runSecondaryAction = async (order: CustomerOrder) => {
+    if (order.status === 'pending_payment') {
+      await cancelOrder(order)
       return
     }
-    if (action === '再次购买') {
-      await Taro.navigateTo({ url: '/pages/product-detail/index?id=sku-litchi' })
-      return
+    openOrder(order)
+  }
+
+  const primaryActionLabel = (order: CustomerOrder) => {
+    switch (order.status) {
+      case 'pending_payment':
+        return '去付款'
+      case 'pending_shipment':
+        return '提醒发货'
+      case 'shipped':
+        return '确认收货'
+      case 'completed':
+      case 'canceled':
+        return '再次购买'
+      case 'after_sale':
+        return '查看进度'
     }
-    const messages: Record<string, string> = {
-      提醒发货: '已提醒商家发货',
-      查看详情: '订单详情已打开',
-      查看物流: '物流信息已更新',
-      申请售后: '售后申请入口已打开'
-    }
-    await Taro.showToast({ title: messages[action] ?? `${action}已处理`, icon: 'none' })
+  }
+
+  const secondaryActionLabel = (order: CustomerOrder) => {
+    if (order.status === 'pending_payment') return '取消订单'
+    if (order.status === 'shipped') return '查看物流'
+    return '查看详情'
   }
 
   return (
@@ -93,50 +145,64 @@ export default function OrdersPage() {
 
       <View className="orders-content">
         {orders.length > 0 ? (
-          orders.map((order) => (
-            <View className="order-card" key={order.id}>
-              <View className="order-card__head">
-                <View>
-                  <Text>海朵好物官方店</Text>
-                  <Text>{order.time}</Text>
+          orders.map((order) => {
+            const status = orderStatusMeta[order.status]
+            const totalQuantity = order.items.reduce((sum, item) => sum + item.quantity, 0)
+
+            return (
+              <View className="order-card" key={order.id}>
+                <View className="order-card__head">
+                  <View>
+                    <Text>海朵好物官方店</Text>
+                    <Text>{formatOrderTime(order.createdAt)}</Text>
+                  </View>
+                  <Text className={`order-card__state order-card__state--${status.tone}`}>
+                    {status.label}
+                  </Text>
                 </View>
-                <Text className={`order-card__state order-card__state--${order.stateTone}`}>
-                  {order.state}
-                </Text>
-              </View>
-              <View className="order-card__product">
-                <View className={`order-card__art order-card__art--${order.tone}`}>
-                  <View />
+                <View className="order-card__products" onClick={() => openOrder(order)}>
+                  {order.items.map((item) => (
+                    <View
+                      className="order-card__product"
+                      key={`${item.productId}-${item.specification}`}
+                    >
+                      <View className={`order-card__art order-card__art--${item.imageTone}`}>
+                        <View />
+                      </View>
+                      <View className="order-card__info">
+                        <Text>{item.name}</Text>
+                        <Text>
+                          {item.specification} · 数量 {item.quantity}
+                        </Text>
+                        <Text>{item.needsColdChain ? '冷链配送' : '品质配送'} · 七天售后</Text>
+                      </View>
+                      <Text className="order-card__price">¥{formatFen(item.unitPriceFen)}</Text>
+                    </View>
+                  ))}
                 </View>
-                <View className="order-card__info">
-                  <Text>{order.product}</Text>
-                  <Text>{order.spec}</Text>
-                  <Text>七天售后 · 冷链配送</Text>
+                <View className="order-card__summary">
+                  <Text>订单号 {order.id}</Text>
+                  <Text>
+                    共 {totalQuantity} 件　实付 <Text>¥{formatFen(order.totalFen)}</Text>
+                  </Text>
                 </View>
-                <Text className="order-card__price">{order.price}</Text>
+                <View className="order-card__footer">
+                  <Button
+                    className="order-card__button order-card__button--secondary"
+                    onClick={() => void runSecondaryAction(order)}
+                  >
+                    {secondaryActionLabel(order)}
+                  </Button>
+                  <Button
+                    className="order-card__button"
+                    onClick={() => void runPrimaryAction(order)}
+                  >
+                    {primaryActionLabel(order)}
+                  </Button>
+                </View>
               </View>
-              <View className="order-card__summary">
-                <Text>订单号 {order.id}</Text>
-                <Text>
-                  共 1 件　实付 <Text>{order.price}</Text>
-                </Text>
-              </View>
-              <View className="order-card__footer">
-                <Button
-                  className="order-card__button order-card__button--secondary"
-                  onClick={() => void runAction(order.secondaryAction)}
-                >
-                  {order.secondaryAction}
-                </Button>
-                <Button
-                  className="order-card__button"
-                  onClick={() => void runAction(order.primaryAction)}
-                >
-                  {order.primaryAction}
-                </Button>
-              </View>
-            </View>
-          ))
+            )
+          })
         ) : (
           <View className="orders-empty">
             <View>暂无</View>
