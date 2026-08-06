@@ -38,7 +38,7 @@ pnpm.cmd dev:miniapp
 - 管理端默认运行在 `http://127.0.0.1:5173`。
 - 小程序编译到 `apps/miniapp/dist`，使用微信开发者工具打开 `apps/miniapp`。
 - Windows PowerShell 如果提示禁止运行 `pnpm.ps1`，统一使用 `pnpm.cmd`。
-- 客户演示前请阅读 [客户演示手册](docs/customer-demo-guide.md)。
+- 对外展示前请阅读 [客户讲解手册](docs/customer-demo-guide.md)，现场负责人可直接使用 [展示启动清单](docs/boss-presentation-checklist.md)。
 
 ## 验证命令
 
