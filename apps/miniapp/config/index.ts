@@ -15,7 +15,7 @@ export default defineConfig<'webpack5'>(async (merge) => {
       828: 1.81 / 2
     },
     sourceRoot: 'src',
-    outputRoot: 'dist',
+    outputRoot: String(process.env.NODE_ENV) === 'test' ? 'dist-check' : 'dist',
     plugins: [],
     defineConstants: {},
     copy: {

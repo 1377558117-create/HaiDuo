@@ -5,7 +5,7 @@
   "description": "海朵好物商城微信小程序",
   "scripts": {
     "dev:weapp": "taro build --type weapp --watch",
-    "build": "taro build --type weapp",
+    "build": "taro build --type weapp --env test",
     "build:weapp": "taro build --type weapp",
     "typecheck": "tsc --noEmit"
   },
