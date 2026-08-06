@@ -1,8 +1,9 @@
 import { Button, Text, View } from '@tarojs/components'
-import Taro, { useRouter } from '@tarojs/taro'
+import Taro, { useDidShow, useRouter } from '@tarojs/taro'
 import { useState } from 'react'
 
 import { getProductSpecifications, homeCatalog, productNeedsColdChain } from '../../data/catalog'
+import { addCartItem, getCartQuantity } from '../../lib/cart'
 import { formatFen } from '../../lib/money'
 import './index.scss'
 
@@ -14,6 +15,9 @@ export default function ProductDetailPage() {
   const specifications = getProductSpecifications(product?.id ?? '')
   const [specification, setSpecification] = useState(specifications[0])
   const [quantity, setQuantity] = useState(1)
+  const [cartQuantity, setCartQuantity] = useState(0)
+
+  useDidShow(() => setCartQuantity(getCartQuantity()))
 
   if (!product) {
     return <View className="product-detail-page" />
@@ -28,8 +32,14 @@ export default function ProductDetailPage() {
     })
   }
 
-  const addToCart = () => {
-    void Taro.showToast({ title: '已加入购物车', icon: 'success' })
+  const addToCart = async () => {
+    const nextItems = addCartItem(product.id, specification ?? '标准规格', quantity)
+    setCartQuantity(getCartQuantity(nextItems))
+    await Taro.showToast({ title: '已加入购物车', icon: 'success' })
+  }
+
+  const openCart = () => {
+    void Taro.navigateTo({ url: '/pages/cart/index' })
   }
 
   return (
@@ -147,14 +157,16 @@ export default function ProductDetailPage() {
           <Text>◌</Text>
           <Text>客服</Text>
         </View>
-        <View
-          className="product-bottom-bar__service"
-          onClick={() => void Taro.showToast({ title: '购物车为空', icon: 'none' })}
-        >
+        <View className="product-bottom-bar__service" onClick={openCart}>
           <Text>▱</Text>
           <Text>购物车</Text>
+          {cartQuantity > 0 ? (
+            <Text className="product-bottom-bar__badge">
+              {cartQuantity > 99 ? '99+' : cartQuantity}
+            </Text>
+          ) : null}
         </View>
-        <Button className="product-bottom-bar__cart" onClick={addToCart}>
+        <Button className="product-bottom-bar__cart" onClick={() => void addToCart()}>
           加入购物车
         </Button>
         <Button className="product-bottom-bar__buy" onClick={buyNow}>

@@ -1,38 +1,101 @@
+import type { ProductSummary } from '@haiduo/contracts'
 import { Button, Text, View } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
+import { useState } from 'react'
 
 import { getProductSpecifications, homeCatalog, productNeedsColdChain } from '../../data/catalog'
+import { clearCheckoutDraft, readCheckoutDraft, removeCartItems } from '../../lib/cart'
 import { formatFen } from '../../lib/money'
 import './index.scss'
 
+interface CheckoutLine {
+  readonly cartItemId?: string
+  readonly product: ProductSummary
+  readonly specification: string
+  readonly quantity: number
+}
+
 export default function CheckoutPage() {
   const router = useRouter()
-  const fallbackProduct = homeCatalog.products[0]
-  const product =
-    homeCatalog.products.find((item) => item.id === router.params.id) ?? fallbackProduct
-  const parsedQuantity = Number(router.params.quantity ?? 1)
-  const quantity = Number.isFinite(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 1
-  const specification = router.params.spec ?? getProductSpecifications(product?.id ?? '')[0]
+  const fromCart = router.params.source === 'cart'
+  const [lines] = useState<CheckoutLine[]>(() => {
+    if (fromCart) {
+      return (readCheckoutDraft()?.items ?? []).flatMap((item) => {
+        const product = homeCatalog.products.find((candidate) => candidate.id === item.productId)
+        return product
+          ? [
+              {
+                cartItemId: item.id,
+                product,
+                specification: item.specification,
+                quantity: item.quantity
+              }
+            ]
+          : []
+      })
+    }
 
-  if (!product) {
-    return <View className="checkout-page" />
+    const fallbackProduct = homeCatalog.products[0]
+    const product =
+      homeCatalog.products.find((item) => item.id === router.params.id) ?? fallbackProduct
+    if (!product) return []
+
+    const parsedQuantity = Number(router.params.quantity ?? 1)
+    const quantity =
+      Number.isFinite(parsedQuantity) && parsedQuantity > 0
+        ? Math.min(10, Math.trunc(parsedQuantity))
+        : 1
+
+    return [
+      {
+        product,
+        specification: router.params.spec ?? getProductSpecifications(product.id)[0] ?? '标准规格',
+        quantity
+      }
+    ]
+  })
+
+  if (lines.length === 0) {
+    return (
+      <View className="checkout-page checkout-page--empty">
+        <View className="checkout-empty__icon">!</View>
+        <Text>结算商品已失效</Text>
+        <Text>请返回购物车重新选择需要结算的商品</Text>
+        <Button onClick={() => void Taro.navigateBack()}>返回购物车</Button>
+      </View>
+    )
   }
 
-  const needsColdChain = productNeedsColdChain(product.category)
-  const deliveryLabel = needsColdChain ? '顺丰冷链' : '顺丰配送'
-
-  const shippingFen = product.priceFen * quantity >= 19_900 ? 0 : 1_200
-  const totalFen = product.priceFen * quantity + shippingFen
+  const merchandiseTotalFen = lines.reduce(
+    (sum, line) => sum + line.product.priceFen * line.quantity,
+    0
+  )
+  const coldChainLineCount = lines.filter((line) =>
+    productNeedsColdChain(line.product.category)
+  ).length
+  const needsColdChain = coldChainLineCount > 0
+  const deliveryLabel =
+    coldChainLineCount === lines.length ? '顺丰冷链' : needsColdChain ? '冷链/常温配送' : '顺丰配送'
+  const shippingFen = merchandiseTotalFen >= 19_900 ? 0 : 1_200
+  const totalFen = merchandiseTotalFen + shippingFen
+  const totalQuantity = lines.reduce((sum, line) => sum + line.quantity, 0)
 
   const submitOrder = async () => {
+    if (fromCart) {
+      removeCartItems(lines.flatMap((line) => (line.cartItemId ? [line.cartItemId] : [])))
+      clearCheckoutDraft()
+    }
+
     const result = await Taro.showModal({
       title: '订单提交成功',
-      content: '订单已进入待付款状态，可前往订单中心查看处理进度。',
+      content: `共 ${totalQuantity} 件商品，订单已进入待付款状态，可前往订单中心查看处理进度。`,
       confirmText: '查看订单',
-      cancelText: '留在此页'
+      cancelText: '返回首页'
     })
     if (result.confirm) {
       await Taro.switchTab({ url: '/pages/orders/index' })
+    } else {
+      await Taro.switchTab({ url: '/pages/home/index' })
     }
   }
 
@@ -55,23 +118,30 @@ export default function CheckoutPage() {
       <View className="checkout-section checkout-product">
         <View className="checkout-section__heading">
           <Text>海朵好物官方店</Text>
-          <Text>品质严选</Text>
+          <Text>
+            {lines.length} 种 · {totalQuantity} 件
+          </Text>
         </View>
-        <View className="checkout-product__main">
-          <View className={`checkout-product__art checkout-product__art--${product.imageTone}`}>
-            <View />
-          </View>
-          <View className="checkout-product__info">
-            <Text>{product.name}</Text>
-            <Text>
-              {specification} · {needsColdChain ? '冷链配送' : '品质配送'}
-            </Text>
-            <View>
-              <Text>¥{formatFen(product.priceFen)}</Text>
-              <Text>×{quantity}</Text>
+        {lines.map((line) => (
+          <View className="checkout-product__main" key={`${line.product.id}-${line.specification}`}>
+            <View
+              className={`checkout-product__art checkout-product__art--${line.product.imageTone}`}
+            >
+              <View />
+            </View>
+            <View className="checkout-product__info">
+              <Text>{line.product.name}</Text>
+              <Text>
+                {line.specification} ·{' '}
+                {productNeedsColdChain(line.product.category) ? '冷链配送' : '品质配送'}
+              </Text>
+              <View>
+                <Text>¥{formatFen(line.product.priceFen)}</Text>
+                <Text>×{line.quantity}</Text>
+              </View>
             </View>
           </View>
-        </View>
+        ))}
       </View>
 
       <View className="checkout-section checkout-options">
@@ -109,10 +179,10 @@ export default function CheckoutPage() {
       <View className="checkout-section checkout-summary">
         <View>
           <Text>商品金额</Text>
-          <Text>¥{formatFen(product.priceFen * quantity)}</Text>
+          <Text>¥{formatFen(merchandiseTotalFen)}</Text>
         </View>
         <View>
-          <Text>{needsColdChain ? '冷链运费' : '配送运费'}</Text>
+          <Text>{needsColdChain ? '配送运费' : '普通运费'}</Text>
           <Text>{shippingFen === 0 ? '¥0.00' : `¥${formatFen(shippingFen)}`}</Text>
         </View>
         <View>

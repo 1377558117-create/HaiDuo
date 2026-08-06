@@ -82,6 +82,10 @@
   gap: 12px;
   padding: 15px;
 }
+
+.checkout-product__main + .checkout-product__main {
+  border-top: 1px solid #f0f2f5;
+}
 .checkout-product__art {
   display: flex;
   width: 82px;
@@ -259,4 +263,50 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 44px;
+}
+
+.checkout-page--empty {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: calc(54px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.checkout-empty__icon {
+  display: flex;
+  width: 78px;
+  height: 78px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #6aa6f5;
+  background: #e8f2ff;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.checkout-page--empty > text:nth-child(2) {
+  margin-top: 20px;
+  color: #273145;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.checkout-page--empty > text:nth-child(3) {
+  margin-top: 7px;
+  color: #929aa7;
+  font-size: 12px;
+}
+
+.checkout-page--empty button {
+  width: 148px;
+  height: 43px;
+  margin-top: 24px;
+  border-radius: 22px;
+  color: #fff;
+  background: #1677ff;
+  font-size: 13px;
+  line-height: 43px;
 }

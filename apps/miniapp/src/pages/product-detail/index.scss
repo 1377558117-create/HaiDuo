@@ -345,6 +345,7 @@
 }
 
 .product-bottom-bar__service {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -356,6 +357,25 @@
   color: #344052;
   font-size: 20px;
   line-height: 22px;
+}
+
+.product-bottom-bar__service .product-bottom-bar__badge {
+  position: absolute;
+  top: -5px;
+  right: 1px;
+  display: flex;
+  min-width: 17px;
+  height: 17px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  border-radius: 9px;
+  color: #fff;
+  background: #f04432;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 13px;
 }
 .product-bottom-bar button {
   height: 42px;

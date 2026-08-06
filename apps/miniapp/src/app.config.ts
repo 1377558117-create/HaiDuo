@@ -6,6 +6,7 @@ export default defineAppConfig({
     'pages/profile/index',
     'pages/distribution/index',
     'pages/product-detail/index',
+    'pages/cart/index',
     'pages/checkout/index'
   ],
   window: {
