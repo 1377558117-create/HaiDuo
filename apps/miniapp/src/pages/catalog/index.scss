@@ -1,0 +1,128 @@
+.catalog-page {
+  background: #fff;
+}
+
+.catalog-search {
+  display: flex;
+  height: 38px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-radius: 20px;
+  color: #a1a8b4;
+  background: #f3f5f8;
+  font-size: 12px;
+}
+
+.catalog-search input {
+  height: 100%;
+  flex: 1;
+  color: #30394a;
+  font-size: 13px;
+}
+
+.catalog-search text:first-child {
+  font-size: 19px;
+  transform: rotate(-16deg);
+}
+
+.catalog-filter-panel {
+  margin-top: 15px;
+  padding: 14px;
+  border: 1px solid #edf0f4;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(36, 53, 89, 0.05);
+}
+
+.catalog-filter-section--secondary {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #f0f2f5;
+}
+
+.catalog-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.catalog-filter-heading text:first-child {
+  color: #252d3e;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.catalog-filter-heading text:last-child {
+  color: #8a93a2;
+  font-size: 12px;
+}
+
+.catalog-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.catalog-filter-chip {
+  display: flex;
+  min-width: 54px;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 17px;
+  color: #5f697b;
+  background: #f3f5f8;
+  font-size: 13px;
+}
+
+.catalog-filter-chip.is-active {
+  border-color: #1677ff;
+  color: #fff;
+  background: #1677ff;
+  font-weight: 650;
+}
+
+.catalog-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 2px 11px;
+}
+
+.catalog-result-heading text:first-child {
+  color: #20283a;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.catalog-result-heading text:last-child {
+  color: #929aa8;
+  font-size: 12px;
+}
+
+.catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.catalog-empty {
+  display: flex;
+  min-height: 250px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #a1a8b4;
+  font-size: 12px;
+}
+
+.catalog-empty text:first-child {
+  color: #687285;
+  font-size: 15px;
+  font-weight: 650;
+}

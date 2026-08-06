@@ -1,0 +1,54 @@
+page {
+  min-height: 100%;
+  color: #182033;
+  background: #f5f6f8;
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.tap-card--pressed {
+  opacity: 0.86;
+  transform: scale(0.985);
+}
+
+view,
+text,
+button,
+scroll-view {
+  box-sizing: border-box;
+}
+
+button::after {
+  border: 0;
+}
+
+.page-shell {
+  min-height: 100vh;
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 0 12px;
+}
+
+.section-heading__title {
+  color: #151b2b;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.section-heading__link {
+  color: #8a93a4;
+  font-size: 12px;
+}
+
+.surface-card {
+  border: 1px solid #edf0f4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(39, 58, 96, 0.05);
+}

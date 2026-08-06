@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2017",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "lib": ["ES2020", "DOM"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowJs": false,
+    "verbatimModuleSyntax": false,
+    "types": ["node", "webpack-env", "@tarojs/taro"]
+  },
+  "include": ["src", "types", "config"]
+}

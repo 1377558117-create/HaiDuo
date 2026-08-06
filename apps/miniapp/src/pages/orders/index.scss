@@ -1,0 +1,230 @@
+.orders-page {
+  min-height: 100vh;
+  background: #f4f5f7;
+}
+
+.order-tabs {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  width: 100%;
+  overflow-x: auto;
+  border-bottom: 1px solid #edf0f4;
+  background: rgba(255, 255, 255, 0.98);
+  white-space: nowrap;
+}
+
+.order-tabs__inner {
+  display: flex;
+  min-width: max-content;
+  padding: 0 12px;
+}
+
+.order-tabs text {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 15px 12px 13px;
+  color: #697386;
+  font-size: 13px;
+}
+
+.order-tabs text.is-active {
+  color: #1677ff;
+  font-weight: 700;
+}
+.order-tabs text.is-active::after {
+  position: absolute;
+  right: 15px;
+  bottom: 0;
+  left: 15px;
+  height: 3px;
+  border-radius: 3px;
+  background: #1677ff;
+  content: '';
+}
+
+.orders-content {
+  padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+}
+
+.order-card {
+  margin-bottom: 12px;
+  padding: 0 14px 13px;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 7px 22px rgba(38, 62, 100, 0.05);
+}
+
+.order-card__head {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #f0f2f5;
+}
+.order-card__head > view {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.order-card__head > view text:first-child {
+  color: #2a3345;
+  font-size: 13px;
+  font-weight: 650;
+}
+.order-card__head > view text:last-child {
+  color: #a0a7b2;
+  font-size: 12px;
+}
+.order-card__state {
+  color: #d77b21;
+  font-size: 12px;
+}
+.order-card__state--in-transit {
+  color: #1677ff;
+}
+.order-card__state--completed {
+  color: #22a474;
+}
+
+.order-card__product {
+  display: flex;
+  gap: 11px;
+  padding: 14px 0;
+}
+.order-card__art {
+  display: flex;
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #3a1013, #b34a40);
+}
+.order-card__art--seafood {
+  background: linear-gradient(145deg, #f1ad90, #ea7062);
+}
+.order-card__art--fruit {
+  background: linear-gradient(145deg, #f3ad3e, #ed5f49);
+}
+.order-card__art view {
+  width: 52px;
+  height: 36px;
+  border: 4px solid rgba(255, 255, 255, 0.38);
+  border-radius: 48%;
+  background: rgba(255, 255, 255, 0.16);
+  transform: rotate(-10deg);
+}
+.order-card__info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.order-card__info text:first-child {
+  overflow: hidden;
+  color: #252d3e;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.order-card__info text:nth-child(2) {
+  margin-top: 6px;
+  color: #8c95a3;
+  font-size: 12px;
+}
+.order-card__info text:last-child {
+  margin-top: auto;
+  color: #28a274;
+  font-size: 12px;
+}
+.order-card__price {
+  color: #2f384a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.order-card__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid #f0f2f5;
+  color: #929aa7;
+  font-size: 12px;
+}
+.order-card__summary > text:last-child {
+  color: #565f70;
+  font-size: 12px;
+}
+.order-card__summary > text:last-child text {
+  color: #ee4637;
+  font-weight: 700;
+}
+.order-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+.order-card__button {
+  width: auto;
+  min-width: 84px;
+  height: 34px;
+  margin: 0;
+  padding: 0 13px;
+  border: 1px solid #1677ff;
+  border-radius: 17px;
+  color: #1677ff;
+  background: #fff;
+  font-size: 12px;
+  line-height: 32px;
+}
+.order-card__button--secondary {
+  border-color: #dce1e8;
+  color: #616b7d;
+}
+
+.orders-empty {
+  display: flex;
+  min-height: 480px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #a0a7b2;
+}
+.orders-empty > view {
+  display: flex;
+  width: 68px;
+  height: 68px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  color: #84aef6;
+  background: #eaf3ff;
+  font-size: 14px;
+  font-weight: 750;
+}
+.orders-empty > text:nth-child(2) {
+  margin-top: 16px;
+  color: #5c6678;
+  font-size: 15px;
+  font-weight: 650;
+}
+.orders-empty > text:nth-child(3) {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.orders-empty button {
+  width: 118px;
+  height: 38px;
+  margin-top: 18px;
+  border-radius: 19px;
+  color: #fff;
+  background: #1677ff;
+  font-size: 12px;
+  line-height: 38px;
+}

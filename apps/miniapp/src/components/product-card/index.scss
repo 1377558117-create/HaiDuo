@@ -1,0 +1,141 @@
+.product-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 7px 22px rgba(36, 53, 89, 0.06);
+}
+
+.product-card--pressed {
+  opacity: 0.88;
+  transform: scale(0.985);
+}
+
+.product-card__art {
+  position: relative;
+  display: flex;
+  height: 118px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.product-card__art--beef {
+  background: linear-gradient(145deg, #340f12, #b4473d);
+}
+
+.product-card__art--seafood {
+  background: linear-gradient(145deg, #f2b293, #ef735e);
+}
+
+.product-card__art--fruit {
+  background: linear-gradient(145deg, #f6a73a, #f05a47);
+}
+
+.product-card__art--grain {
+  background: linear-gradient(145deg, #d9bd67, #78652f);
+}
+
+.product-card__art--gift {
+  background: linear-gradient(145deg, #203856, #b38742);
+}
+
+.product-card__shape {
+  width: 78px;
+  height: 58px;
+  border: 5px solid rgba(255, 255, 255, 0.38);
+  border-radius: 48% 52% 44% 56%;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  transform: rotate(-8deg);
+}
+
+.product-card__category {
+  position: absolute;
+  right: 9px;
+  bottom: 8px;
+  padding: 3px 7px;
+  border-radius: 99px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.24);
+  font-size: 12px;
+}
+
+.product-card__body {
+  padding: 10px 10px 11px;
+}
+
+.product-card__name,
+.product-card__subtitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-card__name {
+  color: #202638;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.product-card__subtitle {
+  margin-top: 3px;
+  color: #9299a7;
+  font-size: 12px;
+}
+
+.product-card__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 9px;
+}
+
+.product-card__currency,
+.product-card__price {
+  color: #f04432;
+  font-weight: 750;
+}
+
+.product-card__currency {
+  font-size: 12px;
+}
+
+.product-card__price {
+  font-size: 18px;
+}
+
+.product-card__sales {
+  color: #a0a7b4;
+  font-size: 12px;
+}
+
+.product-card--compact {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  box-shadow: none;
+  border: 1px solid #edf0f4;
+}
+
+.product-card--compact .product-card__art {
+  height: 112px;
+}
+
+.product-card--compact .product-card__body {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px;
+}
+
+.product-card__chevron {
+  position: absolute;
+  right: 12px;
+  bottom: 13px;
+  color: #c0c7d2;
+  font-size: 20px;
+}

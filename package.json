@@ -1,0 +1,30 @@
+{
+  "name": "haiduo-good-mall",
+  "version": "0.1.0",
+  "private": true,
+  "description": "海朵好物商城小程序 monorepo",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @haiduo/api dev",
+    "dev:admin": "pnpm --filter @haiduo/admin dev",
+    "dev:miniapp": "pnpm --filter @haiduo/miniapp dev:weapp",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "26.1.2",
+    "prettier": "3.9.6",
+    "tsup": "8.5.1",
+    "tsx": "4.23.6",
+    "typescript": "5.9.3",
+    "vitest": "4.1.10"
+  }
+}
