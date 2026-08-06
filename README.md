@@ -14,7 +14,7 @@
 
 ```text
 apps/
-  miniapp/      微信小程序：7 个页面与商品下单演示主流程
+  miniapp/      微信小程序：11 个页面与商品下单演示主流程
   admin/        运营管理端：12 个可点击栏目与演示交互
   api/          Fastify API、统一演示数据与合约烟测
 packages/

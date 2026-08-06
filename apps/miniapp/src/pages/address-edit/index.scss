@@ -1,0 +1,215 @@
+.address-edit-page {
+  min-height: 100vh;
+  padding: 12px 12px calc(86px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #eaf3ff 0, #f4f5f7 190px);
+}
+
+.address-edit-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 15px;
+  border-radius: 15px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 90% 15%, rgba(255, 255, 255, 0.17), transparent 32%),
+    linear-gradient(135deg, #2584ff, #1268ec);
+  box-shadow: 0 9px 24px rgba(22, 119, 255, 0.18);
+}
+
+.address-edit-heading__icon {
+  display: flex;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.address-edit-heading > view:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.address-edit-heading text:first-child {
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.address-edit-heading text:last-child {
+  color: #dceaff;
+  font-size: 12px;
+}
+
+.address-form,
+.address-preferences {
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 8px 23px rgba(35, 81, 145, 0.06);
+}
+
+.address-form__row {
+  display: grid;
+  min-height: 56px;
+  grid-template-columns: 86px 1fr;
+  align-items: center;
+  margin: 0 15px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.address-form > view:last-child,
+.address-form > picker:last-child .address-form__row {
+  border-bottom: 0;
+}
+
+.address-form__row > text:first-child {
+  color: #30394a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.address-form__row input {
+  width: 100%;
+  color: #354052;
+  font-size: 13px;
+}
+
+.address-form__picker > view {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #566175;
+  font-size: 13px;
+}
+
+.address-form__picker > view text:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.address-form__picker > view text:last-child {
+  color: #b2bac5;
+  font-size: 19px;
+}
+
+.address-form__detail {
+  min-height: 64px;
+  border-bottom: 0;
+}
+
+.address-preferences {
+  padding: 0 15px;
+}
+
+.address-preferences__labels,
+.address-preferences__default {
+  display: flex;
+  min-height: 66px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.address-preferences__labels {
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.address-preferences__labels > text {
+  color: #30394a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.address-preferences__labels > view {
+  display: flex;
+  gap: 8px;
+}
+
+.address-preferences__labels > view text {
+  min-width: 49px;
+  padding: 7px 12px;
+  border: 1px solid #e3e7ed;
+  border-radius: 16px;
+  color: #727c8d;
+  background: #fafbfc;
+  font-size: 12px;
+  text-align: center;
+}
+
+.address-preferences__labels > view text.is-selected {
+  border-color: rgba(22, 119, 255, 0.25);
+  color: #1677ff;
+  background: #edf5ff;
+  font-weight: 650;
+}
+
+.address-preferences__default > view {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.address-preferences__default > view text:first-child {
+  color: #30394a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.address-preferences__default > view text:last-child {
+  color: #989fab;
+  font-size: 11px;
+}
+
+.address-preferences__default switch {
+  transform: scale(0.84);
+  transform-origin: right center;
+}
+
+.address-edit-tip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 13px 4px;
+  color: #8b94a2;
+  font-size: 12px;
+}
+
+.address-edit-tip text:first-child {
+  color: #1fa674;
+  font-weight: 800;
+}
+
+.address-edit-bottom {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+  border-top: 1px solid #edf0f4;
+  background: rgba(255, 255, 255, 0.98);
+}
+
+.address-edit-bottom button {
+  height: 45px;
+  border-radius: 23px;
+  color: #fff;
+  background: linear-gradient(135deg, #2584ff, #1268ec);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 45px;
+}
+
+.address-edit-bottom button[disabled] {
+  color: #fff;
+  opacity: 0.62;
+}

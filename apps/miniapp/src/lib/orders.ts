@@ -44,6 +44,12 @@ export interface CreateOrderLine {
   readonly needsColdChain: boolean
 }
 
+export interface OrderRecipientSnapshot {
+  readonly consignee: string
+  readonly phoneMasked: string
+  readonly address: string
+}
+
 export const orderStatusMeta: Record<
   OrderStatus,
   { readonly label: string; readonly description: string; readonly tone: string }
@@ -237,7 +243,8 @@ const createOrderId = (now: Date) => {
 
 export const createPendingOrder = (
   lines: readonly CreateOrderLine[],
-  shippingFen: number
+  shippingFen: number,
+  recipient: OrderRecipientSnapshot
 ): CustomerOrder => {
   const now = new Date()
   const merchandiseFen = lines.reduce((sum, line) => sum + line.product.priceFen * line.quantity, 0)
@@ -248,9 +255,9 @@ export const createPendingOrder = (
     merchandiseFen,
     shippingFen,
     totalFen: merchandiseFen + shippingFen,
-    consignee: '张女士',
-    phoneMasked: '138****8888',
-    address: '广东省广州市番禺区海朵路 88 号',
+    consignee: recipient.consignee,
+    phoneMasked: recipient.phoneMasked,
+    address: recipient.address,
     items: lines.map((line) => ({
       productId: line.product.id,
       name: line.product.name,

@@ -8,6 +8,8 @@ export default defineAppConfig({
     'pages/product-detail/index',
     'pages/cart/index',
     'pages/checkout/index',
+    'pages/addresses/index',
+    'pages/address-edit/index',
     'pages/order-detail/index'
   ],
   window: {

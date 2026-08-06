@@ -1,9 +1,15 @@
 import type { ProductSummary } from '@haiduo/contracts'
 import { Button, Text, View } from '@tarojs/components'
-import Taro, { useRouter } from '@tarojs/taro'
+import Taro, { useDidShow, useRouter } from '@tarojs/taro'
 import { useState } from 'react'
 
 import { getProductSpecifications, homeCatalog, productNeedsColdChain } from '../../data/catalog'
+import {
+  formatFullAddress,
+  getCheckoutAddress,
+  maskPhone,
+  type DeliveryAddress
+} from '../../lib/addresses'
 import { clearCheckoutDraft, readCheckoutDraft, removeCartItems } from '../../lib/cart'
 import { formatFen } from '../../lib/money'
 import { createPendingOrder } from '../../lib/orders'
@@ -55,6 +61,11 @@ export default function CheckoutPage() {
       }
     ]
   })
+  const [selectedAddress, setSelectedAddress] = useState<DeliveryAddress | undefined>(
+    getCheckoutAddress
+  )
+
+  useDidShow(() => setSelectedAddress(getCheckoutAddress()))
 
   if (lines.length === 0) {
     return (
@@ -82,6 +93,11 @@ export default function CheckoutPage() {
   const totalQuantity = lines.reduce((sum, line) => sum + line.quantity, 0)
 
   const submitOrder = async () => {
+    if (!selectedAddress) {
+      await Taro.showToast({ title: '请先选择收货地址', icon: 'none' })
+      return
+    }
+
     const order = createPendingOrder(
       lines.map((line) => ({
         product: line.product,
@@ -89,7 +105,12 @@ export default function CheckoutPage() {
         quantity: line.quantity,
         needsColdChain: productNeedsColdChain(line.product.category)
       })),
-      shippingFen
+      shippingFen,
+      {
+        consignee: selectedAddress.recipient,
+        phoneMasked: maskPhone(selectedAddress.phone),
+        address: formatFullAddress(selectedAddress)
+      }
     )
 
     if (fromCart) {
@@ -115,13 +136,25 @@ export default function CheckoutPage() {
       <View
         className="checkout-address"
         hoverClass="checkout-card--pressed"
-        onClick={() => void Taro.showToast({ title: '已选择当前收货地址', icon: 'success' })}
+        onClick={() => void Taro.navigateTo({ url: '/pages/addresses/index?mode=select' })}
       >
         <View className="checkout-address__icon">⌖</View>
         <View>
-          <Text>张女士　138****8888</Text>
-          <Text>广东省广州市番禺区海朵路 88 号</Text>
-          <Text>{needsColdChain ? '冷链配送请保持电话畅通' : '收货前请保持电话畅通'}</Text>
+          {selectedAddress ? (
+            <>
+              <Text>
+                {selectedAddress.recipient}　{maskPhone(selectedAddress.phone)}
+              </Text>
+              <Text>{formatFullAddress(selectedAddress)}</Text>
+              <Text>{needsColdChain ? '冷链配送请保持电话畅通' : '收货前请保持电话畅通'}</Text>
+            </>
+          ) : (
+            <>
+              <Text>请选择收货地址</Text>
+              <Text>新增收件人、手机号与详细地址</Text>
+              <Text>准确填写有助于商品及时送达</Text>
+            </>
+          )}
         </View>
         <Text>›</Text>
       </View>

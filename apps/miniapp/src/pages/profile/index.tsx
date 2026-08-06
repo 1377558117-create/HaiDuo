@@ -31,6 +31,18 @@ export default function ProfilePage() {
     void Taro.switchTab({ url: '/pages/orders/index' })
   }
 
+  const openService = (label: (typeof services)[number]['label']) => {
+    if (label === '收货地址') {
+      void Taro.navigateTo({ url: '/pages/addresses/index' })
+      return
+    }
+
+    void Taro.showToast({
+      title: label === '联系客服' ? '正在为您连接客服' : `${label}已打开`,
+      icon: 'none'
+    })
+  }
+
   return (
     <View className="profile-page">
       <View className="profile-header">
@@ -115,13 +127,7 @@ export default function ProfilePage() {
               <View
                 hoverClass="profile-item--pressed"
                 key={service.label}
-                onClick={() =>
-                  void Taro.showToast({
-                    title:
-                      service.label === '联系客服' ? '正在为您连接客服' : `${service.label}已打开`,
-                    icon: 'none'
-                  })
-                }
+                onClick={() => openService(service.label)}
               >
                 <Text className={`profile-service__icon profile-service__icon--${service.tone}`}>
                   {service.icon}
