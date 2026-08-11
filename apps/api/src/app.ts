@@ -9,6 +9,7 @@ import { DRAFT_DISTRIBUTION_POLICY } from '@haiduo/domain'
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { adminOperationsFixture } from './admin-operations-fixture.js'
+import { registerCatalogRoutes } from './catalog/routes.js'
 import { homeCatalogFixture } from './catalog-fixture.js'
 import { createInventoryDatabase, type InventoryDatabase } from './inventory/database.js'
 import { registerInventoryRoutes } from './inventory/routes.js'
@@ -19,6 +20,7 @@ export interface BuildAppOptions {
   readonly inventoryDataDirectory?: string
   readonly inventoryDatabase?: InventoryDatabase
   readonly shouldSimulateLedgerFailure?: () => boolean
+  readonly shouldSimulateImportFailure?: () => boolean
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -28,10 +30,17 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     options.inventoryDatabase ??
     (await createInventoryDatabase(options.inventoryDataDirectory ?? 'memory://'))
 
-  void app.register(cors, { origin: options.corsOrigin ?? false })
+  void app.register(cors, {
+    origin: options.corsOrigin ?? false,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']
+  })
   void app.register(registerInventoryRoutes, {
     database: inventoryDatabase,
     shouldSimulateLedgerFailure: options.shouldSimulateLedgerFailure
+  })
+  void app.register(registerCatalogRoutes, {
+    database: inventoryDatabase,
+    shouldSimulateImportFailure: options.shouldSimulateImportFailure
   })
 
   if (ownsInventoryDatabase) {

@@ -1,13 +1,15 @@
 import type { InventoryLifecycleStatus, InventoryReasonCode, InventorySku } from '@haiduo/contracts'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { Icon } from '../components/Icon'
 import {
   adjustInventory,
   fetchInventoryLedger,
   fetchInventorySkus,
-  InventoryApiClientError
+  isInventoryApiClientError
 } from '../lib/api'
+import { CatalogImportDialog } from './CatalogImportDialog'
+import { CatalogProductDrawer } from './CatalogProductDrawer'
 
 interface InventoryProductsPageProps {
   readonly notify: (message: string) => void
@@ -76,7 +78,13 @@ export function InventoryProductsPage({ notify }: InventoryProductsPageProps) {
   const [reasonCode, setReasonCode] = useState<InventoryReasonCode>('purchase_in')
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [productEditorOpen, setProductEditorOpen] = useState(false)
+  const [editingProductId, setEditingProductId] = useState<string | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
   const retryRequest = useRef<{ fingerprint: string; key: string } | null>(null)
+
+  const closeProductEditor = useCallback(() => setProductEditorOpen(false), [])
+  const handleCatalogChanged = useCallback(() => setRefreshKey((value) => value + 1), [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -163,12 +171,27 @@ export function InventoryProductsPage({ notify }: InventoryProductsPageProps) {
     !submitting
 
   function openAdjustment(item: InventorySku) {
+    setProductEditorOpen(false)
+    setImportOpen(false)
     setSelected(item)
     setDirection('in')
     setQuantity('')
     setReasonCode('purchase_in')
     setNote('')
     retryRequest.current = null
+  }
+
+  function openProductEditor(productId: string | null) {
+    setSelected(null)
+    setImportOpen(false)
+    setEditingProductId(productId)
+    setProductEditorOpen(true)
+  }
+
+  function openImport() {
+    setSelected(null)
+    setProductEditorOpen(false)
+    setImportOpen(true)
   }
 
   function changeDirection(nextDirection: AdjustmentDirection) {
@@ -218,7 +241,7 @@ export function InventoryProductsPage({ notify }: InventoryProductsPageProps) {
       notify(`${selected.productName}库存已更新`)
       setRefreshKey((value) => value + 1)
     } catch (error) {
-      if (error instanceof InventoryApiClientError) {
+      if (isInventoryApiClientError(error)) {
         notify(error.message)
         if (error.code === 'INVENTORY_VERSION_CONFLICT') {
           retryRequest.current = null
@@ -241,14 +264,28 @@ export function InventoryProductsPage({ notify }: InventoryProductsPageProps) {
             <h2>商品与库存</h2>
             <span>按商品规格管理可售库存，所有调整均保留流水记录。</span>
           </div>
-          <button
-            className="button button--secondary"
-            type="button"
-            onClick={() => setRefreshKey((value) => value + 1)}
-          >
-            <Icon name="trend" size={17} />
-            刷新数据
-          </button>
+          <div className="inventory-heading__actions">
+            <button className="button button--secondary" type="button" onClick={openImport}>
+              <Icon name="products" size={17} />
+              批量导入
+            </button>
+            <button
+              className="button button--primary"
+              type="button"
+              onClick={() => openProductEditor(null)}
+            >
+              <Icon name="plus" size={17} />
+              新增商品
+            </button>
+            <button
+              className="button button--secondary"
+              type="button"
+              onClick={() => setRefreshKey((value) => value + 1)}
+            >
+              <Icon name="trend" size={17} />
+              刷新数据
+            </button>
+          </div>
         </div>
 
         <div className="inventory-summary">
@@ -367,13 +404,22 @@ export function InventoryProductsPage({ notify }: InventoryProductsPageProps) {
                       <small>{item.sellable ? '可售' : '不可售'}</small>
                     )}
                   </div>
-                  <button
-                    className="button button--secondary inventory-adjust-button"
-                    type="button"
-                    onClick={() => openAdjustment(item)}
-                  >
-                    调整库存
-                  </button>
+                  <div className="inventory-row-actions">
+                    <button
+                      className="button button--secondary inventory-adjust-button"
+                      type="button"
+                      onClick={() => openProductEditor(item.productId)}
+                    >
+                      编辑商品
+                    </button>
+                    <button
+                      className="button button--secondary inventory-adjust-button"
+                      type="button"
+                      onClick={() => openAdjustment(item)}
+                    >
+                      调整库存
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -527,6 +573,20 @@ export function InventoryProductsPage({ notify }: InventoryProductsPageProps) {
           </>
         ) : null}
       </aside>
+
+      <CatalogProductDrawer
+        open={productEditorOpen}
+        productId={editingProductId}
+        notify={notify}
+        onClose={closeProductEditor}
+        onSaved={handleCatalogChanged}
+      />
+      <CatalogImportDialog
+        open={importOpen}
+        notify={notify}
+        onClose={() => setImportOpen(false)}
+        onCommitted={handleCatalogChanged}
+      />
     </>
   )
 }

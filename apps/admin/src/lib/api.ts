@@ -1,11 +1,19 @@
 import {
   adminOperationsResponseSchema,
+  catalogImportCommitResponseSchema,
+  catalogImportPreviewResponseSchema,
+  catalogProductResponseSchema,
   healthResponseSchema,
   inventoryAdjustmentResponseSchema,
   inventoryApiErrorSchema,
   inventoryLedgerResponseSchema,
   inventorySkuListResponseSchema,
   type AdminOperationsResponse,
+  type CatalogImportCommitResponse,
+  type CatalogImportPreviewResponse,
+  type CatalogProductCreateRequest,
+  type CatalogProductDetail,
+  type CatalogProductUpdateRequest,
   type HealthResponse,
   type InventoryAdjustmentBody,
   type InventoryAdjustmentResult,
@@ -46,7 +54,16 @@ export class InventoryApiClientError extends Error {
   }
 }
 
-async function readInventoryResponse(response: Response) {
+export function isInventoryApiClientError(error: unknown): error is InventoryApiClientError {
+  return (
+    error instanceof Error &&
+    error.name === 'InventoryApiClientError' &&
+    'code' in error &&
+    typeof error.code === 'string'
+  )
+}
+
+async function readApiResponse(response: Response) {
   const payload: unknown = await response.json()
   if (!response.ok) {
     const error = inventoryApiErrorSchema.safeParse(payload)
@@ -82,7 +99,7 @@ export async function fetchInventorySkus(
   if (filters.availability) query.set('availability', filters.availability)
   const suffix = query.size > 0 ? `?${query.toString()}` : ''
   const response = await fetch(`${apiBaseUrl}/v1/admin/skus${suffix}`, { signal })
-  return inventorySkuListResponseSchema.parse(await readInventoryResponse(response)).data
+  return inventorySkuListResponseSchema.parse(await readApiResponse(response)).data
 }
 
 export async function fetchInventoryLedger(
@@ -95,7 +112,7 @@ export async function fetchInventoryLedger(
     `${apiBaseUrl}/v1/admin/skus/${encodeURIComponent(skuId)}/inventory-ledger?${query.toString()}`,
     { signal }
   )
-  return inventoryLedgerResponseSchema.parse(await readInventoryResponse(response)).data
+  return inventoryLedgerResponseSchema.parse(await readApiResponse(response)).data
 }
 
 export async function adjustInventory(
@@ -114,5 +131,59 @@ export async function adjustInventory(
       body: JSON.stringify(body)
     }
   )
-  return inventoryAdjustmentResponseSchema.parse(await readInventoryResponse(response)).data
+  return inventoryAdjustmentResponseSchema.parse(await readApiResponse(response)).data
+}
+
+export async function fetchCatalogProduct(
+  productId: string,
+  signal?: AbortSignal
+): Promise<CatalogProductDetail> {
+  const response = await fetch(`${apiBaseUrl}/v1/admin/products/${encodeURIComponent(productId)}`, {
+    signal
+  })
+  return catalogProductResponseSchema.parse(await readApiResponse(response)).data
+}
+
+export async function createCatalogProduct(
+  input: CatalogProductCreateRequest
+): Promise<CatalogProductDetail> {
+  const response = await fetch(`${apiBaseUrl}/v1/admin/products`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(input)
+  })
+  return catalogProductResponseSchema.parse(await readApiResponse(response)).data
+}
+
+export async function updateCatalogProduct(
+  productId: string,
+  input: CatalogProductUpdateRequest
+): Promise<CatalogProductDetail> {
+  const response = await fetch(`${apiBaseUrl}/v1/admin/products/${encodeURIComponent(productId)}`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(input)
+  })
+  return catalogProductResponseSchema.parse(await readApiResponse(response)).data
+}
+
+export async function previewCatalogImport(
+  rows: unknown[]
+): Promise<CatalogImportPreviewResponse['data']> {
+  const response = await fetch(`${apiBaseUrl}/v1/admin/product-imports/preview`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ rows })
+  })
+  return catalogImportPreviewResponseSchema.parse(await readApiResponse(response)).data
+}
+
+export async function commitCatalogImport(
+  batchId: string
+): Promise<CatalogImportCommitResponse['data']> {
+  const response = await fetch(
+    `${apiBaseUrl}/v1/admin/product-imports/${encodeURIComponent(batchId)}/commit`,
+    { method: 'POST' }
+  )
+  return catalogImportCommitResponseSchema.parse(await readApiResponse(response)).data
 }

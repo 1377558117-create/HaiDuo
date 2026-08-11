@@ -65,4 +65,19 @@ describe('API contract smoke tests', () => {
 
     expect(response.headers['access-control-allow-origin']).toBe(adminOrigin)
   })
+
+  it('allows product write methods from the configured admin origin', async () => {
+    const response = await app.inject({
+      method: 'OPTIONS',
+      url: '/v1/admin/products/prod-rice',
+      headers: {
+        origin: adminOrigin,
+        'access-control-request-method': 'PUT',
+        'access-control-request-headers': 'content-type'
+      }
+    })
+
+    expect(response.statusCode).toBe(204)
+    expect(response.headers['access-control-allow-methods']).toContain('PUT')
+  })
 })

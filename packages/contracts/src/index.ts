@@ -184,6 +184,7 @@ export type AdminOperationsResponse = z.infer<typeof adminOperationsResponseSche
 
 export const inventoryLifecycleStatusSchema = z.enum(['draft', 'on_sale', 'off_sale'])
 export const inventoryAvailabilitySchema = z.enum(['in_stock', 'sold_out'])
+export const catalogImageToneSchema = z.enum(['beef', 'seafood', 'fruit', 'grain', 'gift'])
 export const inventoryReasonCodeSchema = z.enum([
   'purchase_in',
   'damage_out',
@@ -231,8 +232,9 @@ export const inventorySkuSchema = z.object({
   productId: z.string().min(1),
   productName: z.string().min(1),
   category: z.string().min(1),
-  imageTone: z.enum(['beef', 'seafood', 'fruit', 'grain', 'gift']),
+  imageTone: catalogImageToneSchema,
   productStatus: inventoryLifecycleStatusSchema,
+  productVersion: z.number().int().nonnegative(),
   skuStatus: inventoryLifecycleStatusSchema,
   priceFen: moneyFenSchema,
   locationId: z.string().min(1),
@@ -302,3 +304,141 @@ export type InventorySku = z.infer<typeof inventorySkuSchema>
 export type InventoryLedgerEntry = z.infer<typeof inventoryLedgerEntrySchema>
 export type InventoryAdjustmentResult = z.infer<typeof inventoryAdjustmentResultSchema>
 export type InventoryApiError = z.infer<typeof inventoryApiErrorSchema>
+
+const catalogIdentifierSchema = z
+  .string()
+  .trim()
+  .min(3)
+  .max(64)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9_-]+$/, '仅支持字母、数字、下划线和短横线')
+
+const catalogProductFields = {
+  name: z.string().trim().min(1).max(100),
+  subtitle: z.string().trim().max(160).default(''),
+  category: z.string().trim().min(1).max(50),
+  subcategory: z.string().trim().max(50).default(''),
+  imageTone: catalogImageToneSchema,
+  coverImageUrl: z.union([z.literal(''), z.url()]).default(''),
+  status: inventoryLifecycleStatusSchema
+}
+
+export const catalogSkuWriteSchema = z
+  .object({
+    id: catalogIdentifierSchema,
+    code: z.string().trim().min(2).max(64),
+    specification: z.string().trim().min(1).max(100),
+    priceFen: moneyFenSchema,
+    status: inventoryLifecycleStatusSchema,
+    openingStock: z.number().int().nonnegative().max(1_000_000).default(0)
+  })
+  .strict()
+
+export const catalogProductCreateRequestSchema = z
+  .object({
+    id: catalogIdentifierSchema,
+    ...catalogProductFields,
+    skus: z.array(catalogSkuWriteSchema).min(1).max(100)
+  })
+  .strict()
+
+export const catalogProductUpdateRequestSchema = z
+  .object({
+    ...catalogProductFields,
+    expectedVersion: z.number().int().nonnegative(),
+    skus: z.array(catalogSkuWriteSchema).min(1).max(100)
+  })
+  .strict()
+
+export const catalogProductSkuSchema = z.object({
+  id: z.string().min(1),
+  code: z.string().min(1),
+  specification: z.string().min(1),
+  priceFen: moneyFenSchema,
+  status: inventoryLifecycleStatusSchema,
+  locationId: z.string().min(1),
+  stockedQuantity: z.number().int().nonnegative(),
+  reservedQuantity: z.number().int().nonnegative(),
+  availableQuantity: z.number().int().nonnegative(),
+  inventoryVersion: z.number().int().nonnegative()
+})
+
+export const catalogProductDetailSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  subtitle: z.string(),
+  category: z.string().min(1),
+  subcategory: z.string(),
+  imageTone: catalogImageToneSchema,
+  coverImageUrl: z.string(),
+  status: inventoryLifecycleStatusSchema,
+  version: z.number().int().nonnegative(),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+  skus: z.array(catalogProductSkuSchema)
+})
+
+export const catalogProductResponseSchema = z.object({ data: catalogProductDetailSchema })
+
+export const catalogImportRowSchema = z
+  .object({
+    rowNumber: z.number().int().positive(),
+    productId: catalogIdentifierSchema,
+    productName: catalogProductFields.name,
+    subtitle: catalogProductFields.subtitle,
+    category: catalogProductFields.category,
+    subcategory: catalogProductFields.subcategory,
+    imageTone: catalogImageToneSchema,
+    coverImageUrl: catalogProductFields.coverImageUrl,
+    productStatus: inventoryLifecycleStatusSchema,
+    skuId: catalogIdentifierSchema,
+    skuCode: catalogSkuWriteSchema.shape.code,
+    specification: catalogSkuWriteSchema.shape.specification,
+    priceFen: catalogSkuWriteSchema.shape.priceFen,
+    skuStatus: inventoryLifecycleStatusSchema,
+    openingStock: catalogSkuWriteSchema.shape.openingStock
+  })
+  .strict()
+
+export const catalogImportPreviewRequestSchema = z
+  .object({ rows: z.array(z.unknown()).min(1).max(500) })
+  .strict()
+
+export const catalogImportIssueSchema = z.object({
+  rowNumber: z.number().int().positive(),
+  field: z.string().min(1),
+  message: z.string().min(1)
+})
+
+export const catalogImportPreviewResponseSchema = z.object({
+  data: z.object({
+    batchId: z.string().nullable(),
+    valid: z.boolean(),
+    rowCount: z.number().int().nonnegative(),
+    productCount: z.number().int().nonnegative(),
+    skuCount: z.number().int().nonnegative(),
+    issues: z.array(catalogImportIssueSchema)
+  })
+})
+
+export const catalogImportCommitResponseSchema = z.object({
+  data: z.object({
+    batchId: z.string().min(1),
+    productCount: z.number().int().nonnegative(),
+    skuCount: z.number().int().nonnegative(),
+    openingStockTotal: z.number().int().nonnegative(),
+    committedAt: z.string().datetime(),
+    replayed: z.boolean()
+  })
+})
+
+export type CatalogImageTone = z.infer<typeof catalogImageToneSchema>
+export type CatalogSkuWrite = z.infer<typeof catalogSkuWriteSchema>
+export type CatalogProductCreateRequest = z.infer<typeof catalogProductCreateRequestSchema>
+export type CatalogProductUpdateRequest = z.infer<typeof catalogProductUpdateRequestSchema>
+export type CatalogProductDetail = z.infer<typeof catalogProductDetailSchema>
+export type CatalogImportRow = z.infer<typeof catalogImportRowSchema>
+export type CatalogImportIssue = z.infer<typeof catalogImportIssueSchema>
+export type CatalogImportPreviewResponse = z.infer<typeof catalogImportPreviewResponseSchema>
+export type CatalogImportCommitResponse = z.infer<typeof catalogImportCommitResponseSchema>
+
+export * from './catalog-csv.js'

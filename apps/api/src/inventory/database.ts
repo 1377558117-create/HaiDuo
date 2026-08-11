@@ -20,6 +20,8 @@ export async function createInventoryDatabase(dataDirectory = 'memory://') {
 }
 
 export async function resetInventoryDatabase(database: InventoryDatabase) {
-  await database.exec('TRUNCATE inventory_ledger, inventory_levels, skus, products CASCADE;')
+  await database.exec(
+    'TRUNCATE catalog_import_batches, inventory_ledger, inventory_levels, skus, products CASCADE;'
+  )
   await database.exec(inventorySeedSql)
 }

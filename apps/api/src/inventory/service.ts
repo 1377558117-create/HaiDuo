@@ -23,6 +23,7 @@ interface SkuRow {
   category: string
   image_tone: InventorySku['imageTone']
   product_status: InventoryLifecycleStatus
+  product_version: number
   sku_status: InventoryLifecycleStatus
   price_fen: number
   location_id: string
@@ -81,6 +82,7 @@ SELECT
   p.category,
   p.image_tone,
   p.status AS product_status,
+  p.version AS product_version,
   s.status AS sku_status,
   s.price_fen,
   il.location_id,
@@ -117,6 +119,7 @@ function mapSku(row: SkuRow): InventorySku {
     category: row.category,
     imageTone: row.image_tone,
     productStatus: row.product_status,
+    productVersion: row.product_version,
     skuStatus: row.sku_status,
     priceFen: row.price_fen,
     locationId: row.location_id,
