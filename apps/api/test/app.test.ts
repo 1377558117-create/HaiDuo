@@ -9,7 +9,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { buildApp } from '../src/app.js'
 
 const adminOrigin = 'http://127.0.0.1:5173'
-const app = buildApp({ corsOrigin: adminOrigin })
+const app = await buildApp({ corsOrigin: adminOrigin })
 
 afterAll(async () => {
   await app.close()

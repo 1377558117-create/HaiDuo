@@ -18,5 +18,6 @@ Thumbs.db
 
 apps/miniapp/project.private.config.json
 apps/miniapp/.swc/
+apps/api/data/
 
 *.inspect.ndjson

@@ -10,16 +10,35 @@ import Fastify, { type FastifyInstance } from 'fastify'
 
 import { adminOperationsFixture } from './admin-operations-fixture.js'
 import { homeCatalogFixture } from './catalog-fixture.js'
+import { createInventoryDatabase, type InventoryDatabase } from './inventory/database.js'
+import { registerInventoryRoutes } from './inventory/routes.js'
 
 export interface BuildAppOptions {
   readonly logger?: boolean
   readonly corsOrigin?: string | false
+  readonly inventoryDataDirectory?: string
+  readonly inventoryDatabase?: InventoryDatabase
+  readonly shouldSimulateLedgerFailure?: () => boolean
 }
 
-export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
+export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: options.logger ?? false })
+  const ownsInventoryDatabase = options.inventoryDatabase === undefined
+  const inventoryDatabase =
+    options.inventoryDatabase ??
+    (await createInventoryDatabase(options.inventoryDataDirectory ?? 'memory://'))
 
   void app.register(cors, { origin: options.corsOrigin ?? false })
+  void app.register(registerInventoryRoutes, {
+    database: inventoryDatabase,
+    shouldSimulateLedgerFailure: options.shouldSimulateLedgerFailure
+  })
+
+  if (ownsInventoryDatabase) {
+    app.addHook('onClose', async () => {
+      await inventoryDatabase.close()
+    })
+  }
 
   app.get('/health', async () =>
     healthResponseSchema.parse({

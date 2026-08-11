@@ -181,3 +181,124 @@ export const adminOperationsResponseSchema = z.object({
 })
 
 export type AdminOperationsResponse = z.infer<typeof adminOperationsResponseSchema>
+
+export const inventoryLifecycleStatusSchema = z.enum(['draft', 'on_sale', 'off_sale'])
+export const inventoryAvailabilitySchema = z.enum(['in_stock', 'sold_out'])
+export const inventoryReasonCodeSchema = z.enum([
+  'purchase_in',
+  'damage_out',
+  'return_in',
+  'manual_correction',
+  'other'
+])
+
+export const inventoryAdjustmentBodySchema = z
+  .object({
+    locationId: z.string().trim().min(1).max(64).default('default'),
+    delta: z
+      .number()
+      .int()
+      .min(-1_000_000)
+      .max(1_000_000)
+      .refine((value) => value !== 0, { message: '调整数量不能为 0' }),
+    reasonCode: inventoryReasonCodeSchema,
+    note: z.string().trim().max(300).default(''),
+    expectedVersion: z.number().int().nonnegative()
+  })
+  .strict()
+  .superRefine((value, context) => {
+    if (value.reasonCode === 'other' && value.note.length === 0) {
+      context.addIssue({
+        code: 'custom',
+        path: ['note'],
+        message: '选择“其他”原因时需要填写备注'
+      })
+    }
+  })
+
+export const inventorySkuListQuerySchema = z
+  .object({
+    query: z.string().trim().max(100).optional(),
+    status: inventoryLifecycleStatusSchema.optional(),
+    availability: inventoryAvailabilitySchema.optional()
+  })
+  .strict()
+
+export const inventorySkuSchema = z.object({
+  id: z.string().min(1),
+  code: z.string().min(1),
+  specification: z.string().min(1),
+  productId: z.string().min(1),
+  productName: z.string().min(1),
+  category: z.string().min(1),
+  imageTone: z.enum(['beef', 'seafood', 'fruit', 'grain', 'gift']),
+  productStatus: inventoryLifecycleStatusSchema,
+  skuStatus: inventoryLifecycleStatusSchema,
+  priceFen: moneyFenSchema,
+  locationId: z.string().min(1),
+  stockedQuantity: z.number().int().nonnegative(),
+  reservedQuantity: z.number().int().nonnegative(),
+  availableQuantity: z.number().int().nonnegative(),
+  version: z.number().int().nonnegative(),
+  availability: inventoryAvailabilitySchema,
+  sellable: z.boolean(),
+  updatedAt: z.string().datetime()
+})
+
+export const inventoryLedgerEntrySchema = z.object({
+  id: z.string().min(1),
+  skuId: z.string().min(1),
+  locationId: z.string().min(1),
+  delta: z.number().int(),
+  beforeQuantity: z.number().int().nonnegative(),
+  afterQuantity: z.number().int().nonnegative(),
+  reasonCode: inventoryReasonCodeSchema,
+  note: z.string(),
+  operatorId: z.string().min(1),
+  idempotencyKey: z.string().min(1),
+  levelVersion: z.number().int().positive(),
+  createdAt: z.string().datetime()
+})
+
+export const inventoryAdjustmentResultSchema = z.object({
+  adjustmentId: z.string().min(1),
+  skuId: z.string().min(1),
+  locationId: z.string().min(1),
+  delta: z.number().int(),
+  stockedQuantity: z.number().int().nonnegative(),
+  reservedQuantity: z.number().int().nonnegative(),
+  availableQuantity: z.number().int().nonnegative(),
+  version: z.number().int().nonnegative(),
+  reasonCode: inventoryReasonCodeSchema,
+  adjustedAt: z.string().datetime(),
+  replayed: z.boolean()
+})
+
+export const inventorySkuListResponseSchema = z.object({
+  data: z.array(inventorySkuSchema)
+})
+export const inventorySkuResponseSchema = z.object({ data: inventorySkuSchema })
+export const inventoryLedgerResponseSchema = z.object({
+  data: z.array(inventoryLedgerEntrySchema)
+})
+export const inventoryAdjustmentResponseSchema = z.object({
+  data: inventoryAdjustmentResultSchema
+})
+export const inventoryApiErrorSchema = z.object({
+  error: z.object({
+    code: z.string().min(1),
+    message: z.string().min(1),
+    details: z.unknown().optional(),
+    requestId: z.string().min(1)
+  })
+})
+
+export type InventoryLifecycleStatus = z.infer<typeof inventoryLifecycleStatusSchema>
+export type InventoryAvailability = z.infer<typeof inventoryAvailabilitySchema>
+export type InventoryReasonCode = z.infer<typeof inventoryReasonCodeSchema>
+export type InventoryAdjustmentBody = z.infer<typeof inventoryAdjustmentBodySchema>
+export type InventorySkuListQuery = z.infer<typeof inventorySkuListQuerySchema>
+export type InventorySku = z.infer<typeof inventorySkuSchema>
+export type InventoryLedgerEntry = z.infer<typeof inventoryLedgerEntrySchema>
+export type InventoryAdjustmentResult = z.infer<typeof inventoryAdjustmentResultSchema>
+export type InventoryApiError = z.infer<typeof inventoryApiErrorSchema>

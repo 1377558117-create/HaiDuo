@@ -2,14 +2,14 @@ import type {
   AdminCommission,
   AdminOperationsResponse,
   AdminOrder,
-  AdminProduct,
   AdminRefund,
   AdminWithdrawal
 } from '@haiduo/contracts'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { Icon, type IconName } from '../components/Icon'
 import type { RouteKey } from '../routes'
+import { InventoryProductsPage } from './InventoryProductsPage'
 
 interface PageProps {
   readonly data: AdminOperationsResponse
@@ -31,12 +31,6 @@ const orderStatusTones: Record<AdminOrder['status'], StatusTone> = {
   shipped: 'info',
   completed: 'success',
   refund_review: 'danger'
-}
-
-const productStatusLabels: Record<AdminProduct['status'], string> = {
-  on_sale: '销售中',
-  draft: '草稿',
-  sold_out: '已售罄'
 }
 
 type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral'
@@ -346,119 +340,8 @@ function DashboardPage({ data, navigate }: PageProps) {
   )
 }
 
-function ProductsPage({ data, notify }: PageProps) {
-  const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState<'all' | AdminProduct['status']>('all')
-  const filtered = useMemo(
-    () =>
-      data.products.filter((product) => {
-        const matchesSearch = `${product.name}${product.id}${product.category}`
-          .toLowerCase()
-          .includes(search.toLowerCase())
-        return matchesSearch && (filter === 'all' || product.status === filter)
-      }),
-    [data.products, filter, search]
-  )
-
-  return (
-    <Card className="page-card">
-      <SectionHeading
-        title={`全部商品 · ${data.products.length}`}
-        eyebrow="PRODUCT LIST"
-        action={
-          <PrimaryButton onClick={() => notify('商品创建面板已打开')}>新增商品</PrimaryButton>
-        }
-      />
-      <Toolbar>
-        <SearchField value={search} onChange={setSearch} placeholder="搜索商品名称、SKU 或分类" />
-        <div className="filter-tabs">
-          {(
-            [
-              ['all', '全部'],
-              ['on_sale', '销售中'],
-              ['draft', '草稿'],
-              ['sold_out', '已售罄']
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              className={filter === value ? 'is-active' : ''}
-              type="button"
-              key={value}
-              onClick={() => setFilter(value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </Toolbar>
-      {filtered.length === 0 ? (
-        <EmptyState text="请更换搜索关键词或商品状态" />
-      ) : (
-        <div className="data-table data-table--products">
-          <div className="data-table__head">
-            <span>商品信息</span>
-            <span>分类</span>
-            <span>售价</span>
-            <span>库存</span>
-            <span>累计销量</span>
-            <span>状态</span>
-            <span>操作</span>
-          </div>
-          {filtered.map((product) => (
-            <div className="data-table__row" key={product.id}>
-              <div className="product-cell">
-                <span className={`product-thumb product-thumb--${product.imageTone}`} />
-                <div>
-                  <strong>{product.name}</strong>
-                  <small>
-                    {product.id} · 更新 {product.updatedAt}
-                  </small>
-                </div>
-              </div>
-              <span>{product.category}</span>
-              <strong>{formatCurrency(product.priceFen, 0)}</strong>
-              <span>{product.stock}</span>
-              <span>{formatCount(product.salesCount)}</span>
-              <StatusPill
-                tone={
-                  product.status === 'on_sale'
-                    ? 'success'
-                    : product.status === 'sold_out'
-                      ? 'danger'
-                      : 'neutral'
-                }
-              >
-                {productStatusLabels[product.status]}
-              </StatusPill>
-              <div className="row-actions">
-                <button
-                  type="button"
-                  title="预览"
-                  onClick={() => notify(`预览商品：${product.name}`)}
-                >
-                  <Icon name="eye" size={17} />
-                </button>
-                <button
-                  type="button"
-                  title="编辑"
-                  onClick={() => notify(`正在编辑：${product.name}`)}
-                >
-                  <Icon name="edit" size={17} />
-                </button>
-                <button
-                  type="button"
-                  title="更多"
-                  onClick={() => notify('更多操作：复制商品、上下架、库存调整')}
-                >
-                  <Icon name="more" size={17} />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </Card>
-  )
+function ProductsPage({ notify }: PageProps) {
+  return <InventoryProductsPage notify={notify} />
 }
 
 function OrdersPage({ data, notify }: PageProps) {
